@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Global News Hub — World News, Politics, Business & More</title>
+<meta name="description" content="Real-time news aggregation from trusted global sources. Stay informed with breaking news, world events, business and technology." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ─── CSS RESET & VARIABLES ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --red: #C8102E;
+  --red-dark: #a00d24;
+  --gold: #D4A843;
+  --navy: #0D1B2A;
+
+  --bg: #f4f4f0;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ffffff;
+  --bg-header: #ffffff;
+  --border: #e5e5e0;
+  --text: #1a1a1a;
+  --text-muted: #6b7280;
+  --text-light: #9ca3af;
+  --shadow: 0 1px 4px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.05);
+  --shadow-hover: 0 4px 12px rgba(0,0,0,.12), 0 12px 32px rgba(0,0,0,.08);
+  --ticker-bg: #0f172a;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Source Sans 3', system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0a0a0f;
+  --bg-card: #111118;
+  --bg-sidebar: #111118;
+  --bg-header: #0d0d14;
+  --border: #1e1e2e;
+  --text: #e8e8f0;
+  --text-muted: #8b8ba8;
+  --text-light: #555570;
+  --shadow: 0 1px 4px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.2);
+  --shadow-hover: 0 4px 12px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.3);
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background .3s, color .3s;
+}
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; display: block; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+/* ─── SCROLLBAR ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ─── TOP BAR ─────────────────────────────────────────────── */
+#topbar {
+  background: var(--red);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  padding: 5px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+#topbar-date { opacity: .8; }
+
+/* ─── HEADER ──────────────────────────────────────────────── */
+#header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  transition: background .3s;
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 8px;
+  gap: 16px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--red);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+.logo-text { line-height: 1.1; }
+.logo-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+  display: block;
+}
+.logo-tagline {
+  font-size: .68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.header-actions { display: flex; align-items: center; gap: 4px; }
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  transition: background .2s, color .2s;
+}
+.icon-btn:hover { background: var(--border); color: var(--text); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* Search */
+#search-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  flex: 1;
+  max-width: 360px;
+  transition: border-color .2s;
+}
+#search-bar:focus-within { border-color: var(--red); }
+#search-bar.visible { display: flex; }
+#search-input {
+  border: none; background: none; outline: none;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  color: var(--text);
+  flex: 1;
+  min-width: 0;
+}
+#search-input::placeholder { color: var(--text-light); }
+
+/* Nav */
+#nav {
+  display: flex;
+  gap: 2px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#nav::-webkit-scrollbar { display: none; }
+.nav-link {
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: .83rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+  letter-spacing: .01em;
+}
+.nav-link:hover, .nav-link.active {
+  background: #fee2e2;
+  color: var(--red);
+}
+[data-theme="dark"] .nav-link:hover,
+[data-theme="dark"] .nav-link.active {
+  background: rgba(200,16,46,.15);
+  color: #f87171;
+}
+
+/* Mobile hamburger */
+#hamburger { display: none; }
+#mobile-nav {
+  display: none;
+  flex-direction: column;
+  padding: 8px 0 12px;
+  border-top: 1px solid var(--border);
+  gap: 2px;
+}
+#mobile-nav .nav-link { display: block; }
+#mobile-nav.open { display: flex; }
+
+/* ─── BREAKING TICKER ──────────────────────────────────────── */
+#ticker-wrap {
+  background: var(--ticker-bg);
+  color: #fff;
+  font-size: .8rem;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  height: 34px;
+}
+.ticker-label {
+  background: var(--red);
+  padding: 0 16px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.ticker-label svg { width: 12px; height: 12px; fill: #fff; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.ticker-track {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.ticker-inner {
+  display: flex;
+  gap: 0;
+  white-space: nowrap;
+  animation: ticker-scroll 60s linear infinite;
+}
+.ticker-wrap:hover .ticker-inner { animation-play-state: paused; }
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  color: rgba(255,255,255,.85);
+  transition: color .2s;
+}
+.ticker-item:hover { color: var(--gold); }
+.ticker-sep { color: rgba(255,255,255,.2); }
+
+/* ─── LAYOUT ──────────────────────────────────────────────── */
+#content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  flex: 1;
+}
+.page-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 1100px) { .page-grid { grid-template-columns: 1fr; } }
+#sidebar { position: sticky; top: 120px; }
+
+/* ─── HERO / CAROUSEL ─────────────────────────────────────── */
+#hero {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+@media (max-width: 900px) { #hero { grid-template-columns: 1fr; } }
+.carousel-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  background: var(--border);
+  min-height: 300px;
+}
+.carousel-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .7s ease;
+}
+.carousel-slide.active { opacity: 1; z-index: 2; }
+.carousel-slide img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.3) 55%, transparent 100%);
+  z-index: 3;
+}
+.carousel-content {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 24px;
+  z-index: 4;
+}
+.carousel-dots {
+  position: absolute;
+  bottom: 20px; right: 20px;
+  z-index: 5;
+  display: flex; gap: 5px; align-items: center;
+}
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.4);
+  transition: all .3s;
+  cursor: pointer;
+  border: none;
+}
+.dot.active { width: 20px; background: #fff; }
+.carousel-arrows {
+  position: absolute;
+  bottom: 16px; left: 20px;
+  z-index: 5;
+  display: flex; gap: 6px;
+}
+.carousel-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.5);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+  border: none;
+  cursor: pointer;
+}
+.carousel-btn:hover { background: rgba(0,0,0,.8); }
+.carousel-btn svg { width: 16px; height: 16px; }
+
+.hero-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.hero-side-title {
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* ─── CATEGORY BADGES ─────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+.badge-news      { background: #dbeafe; color: #1d4ed8; }
+.badge-sports    { background: #dcfce7; color: #166534; }
+.badge-business  { background: #fef3c7; color: #92400e; }
+.badge-technology{ background: #ede9fe; color: #6d28d9; }
+.badge-entertainment{background:#fce7f3;color:#9d174d;}
+.badge-politics  { background: #fee2e2; color: #991b1b; }
+.badge-health    { background: #ccfbf1; color: #0f766e; }
+.badge-africa    { background: #ffedd5; color: #9a3412; }
+.badge-world     { background: #e0e7ff; color: #3730a3; }
+.badge-default   { background: var(--border); color: var(--text-muted); }
+[data-theme="dark"] .badge-news      { background: rgba(29,78,216,.2); color: #93c5fd; }
+[data-theme="dark"] .badge-sports    { background: rgba(22,101,52,.2); color: #86efac; }
+[data-theme="dark"] .badge-business  { background: rgba(146,64,14,.2); color: #fcd34d; }
+[data-theme="dark"] .badge-technology{ background: rgba(109,40,217,.2); color: #c4b5fd; }
+[data-theme="dark"] .badge-entertainment{background:rgba(157,23,77,.2);color:#f9a8d4;}
+[data-theme="dark"] .badge-politics  { background: rgba(153,27,27,.2); color: #fca5a5; }
+[data-theme="dark"] .badge-health    { background: rgba(15,118,110,.2); color: #5eead4; }
+[data-theme="dark"] .badge-africa    { background: rgba(154,52,18,.2); color: #fdba74; }
+[data-theme="dark"] .badge-world     { background: rgba(55,48,163,.2); color: #a5b4fc; }
+
+/* ─── CARDS ───────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: box-shadow .25s, transform .25s;
+}
+.card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+/* Featured card */
+.card-featured { display: flex; flex-direction: column; height: 100%; }
+.card-featured-img {
+  aspect-ratio: 16/10;
+  overflow: hidden;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.card-featured-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+.card:hover .card-featured-img img { transform: scale(1.05); }
+.card-featured-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+.card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.source-tag {
+  font-size: .7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.time-tag {
+  font-size: .7rem;
+  color: var(--text-light);
+  display: flex; align-items: center; gap: 3px;
+}
+.time-tag svg { width: 11px; height: 11px; }
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color .2s;
+}
+.card:hover .card-title { color: var(--red); }
+.card-summary {
+  font-size: .83rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+.read-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--red);
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--red);
+  transition: background .2s, color .2s;
+}
+.read-btn:hover { background: var(--red); color: #fff; }
+.read-btn svg { width: 12px; height: 12px; }
+
+/* Compact card (sidebar / top stories) */
+.card-compact {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background .2s;
+  cursor: pointer;
+}
+.card-compact:last-child { border-bottom: none; }
+.card-compact:hover { background: var(--bg); }
+.card-compact-img {
+  width: 80px; height: 62px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.card-compact-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .3s;
+}
+.card-compact:hover .card-compact-img img { transform: scale(1.06); }
+.card-compact-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.card-compact-title {
+  font-size: .83rem;
+  font-weight: 600;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  transition: color .2s;
+}
+.card-compact:hover .card-compact-title { color: var(--red); }
+
+/* ─── SECTION HEADERS ─────────────────────────────────────── */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+}
+.section-head-left { display: flex; align-items: center; gap: 12px; }
+.section-accent { width: 4px; height: 28px; background: var(--red); border-radius: 99px; flex-shrink: 0; }
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.view-all {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1.5px solid currentColor;
+  transition: background .2s, color .2s;
+  white-space: nowrap;
+}
+.view-all:hover { background: var(--red); color: #fff; }
+.view-all svg { width: 13px; height: 13px; transition: transform .2s; }
+.view-all:hover svg { transform: translateX(3px); }
+
+/* Grid layouts */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-featured {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.grid-featured-side { display: flex; flex-direction: column; gap: 12px; }
+
+@media (max-width: 1200px) { .grid-4 { grid-template-columns: repeat(3,1fr); } }
+@media (max-width: 900px)  { .grid-4 { grid-template-columns: repeat(2,1fr); } .grid-3 { grid-template-columns: repeat(2,1fr); } .grid-featured { grid-template-columns: 1fr; } }
+@media (max-width: 600px)  { .grid-4,.grid-3,.grid-2 { grid-template-columns: 1fr; } }
+
+/* ─── SECTIONS ────────────────────────────────────────────── */
+.section { margin-bottom: 40px; }
+
+/* ─── SIDEBAR ─────────────────────────────────────────────── */
+.sidebar-widget {
+  background: var(--bg-card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.sidebar-widget-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sidebar-widget-head svg { width: 14px; height: 14px; color: var(--red); fill: var(--red); }
+.trending-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background .2s;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+.trending-item:last-child { border-bottom: none; }
+.trending-item:hover { background: var(--bg); }
+.trending-num {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--border);
+  line-height: 1;
+  width: 28px;
+  flex-shrink: 0;
+  transition: color .2s;
+}
+.trending-item:hover .trending-num { color: var(--red); }
+.trending-text { flex: 1; min-width: 0; }
+.trending-title {
+  font-size: .83rem;
+  font-weight: 600;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+  transition: color .2s;
+}
+.trending-item:hover .trending-title { color: var(--red); }
+.trending-source { font-size: .7rem; color: var(--text-light); margin-top: 2px; }
+
+/* Categories widget */
+.cat-grid { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-pill {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: opacity .2s, transform .15s;
+  text-decoration: none;
+}
+.cat-pill:hover { opacity: .8; transform: scale(1.04); }
+
+/* ─── SKELETON ────────────────────────────────────────────── */
+.skel {
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 8px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.skel-card { height: 280px; border-radius: 14px; }
+.skel-compact { height: 68px; border-radius: 8px; margin: 8px 14px; }
+
+/* ─── CAROUSEL TEXT ───────────────────────────────────────── */
+.carousel-cat { margin-bottom: 8px; }
+.carousel-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.carousel-summary {
+  font-size: .85rem;
+  color: rgba(255,255,255,.75);
+  margin-bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.carousel-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--red);
+  color: #fff;
+  font-size: .83rem;
+  font-weight: 700;
+  padding: 9px 20px;
+  border-radius: 99px;
+  transition: background .2s, transform .2s;
+}
+.carousel-cta:hover { background: var(--red-dark); transform: scale(1.03); }
+.carousel-cta svg { width: 14px; height: 14px; }
+
+/* ─── FILTERS ─────────────────────────────────────────────── */
+#cat-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 16px;
+  scrollbar-width: none;
+  margin-bottom: 8px;
+}
+#cat-filters::-webkit-scrollbar { display: none; }
+.filter-btn {
+  padding: 7px 16px;
+  border-radius: 99px;
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg-card);
+  transition: all .2s;
+  cursor: pointer;
+}
+.filter-btn:hover { border-color: var(--red); color: var(--red); }
+.filter-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* ─── STATUS / MESSAGES ───────────────────────────────────── */
+#status-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: .83rem;
+  margin-bottom: 16px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+[data-theme="dark"] #status-bar { background: rgba(146,64,14,.15); color: #fcd34d; border-color: rgba(253,230,138,.2); }
+#status-bar.show { display: flex; }
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── SEARCH RESULTS ──────────────────────────────────────── */
+#search-results {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+#search-results.show { display: flex; }
+#main-sections.hidden { display: none; }
+
+/* ─── FOOTER ──────────────────────────────────────────────── */
+footer {
+  background: #0d0d14;
+  color: #9ca3af;
+  margin-top: 40px;
+}
+.footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 20px 20px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+@media (max-width: 900px)  { .footer-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px)  { .footer-grid { grid-template-columns: 1fr; } }
+.footer-logo-name { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; color: #fff; }
+.footer-desc { font-size: .83rem; line-height: 1.6; margin-top: 10px; }
+.footer-socials { display: flex; gap: 10px; margin-top: 14px; }
+.social-btn {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.social-btn:hover { background: var(--red); }
+.social-btn svg { width: 16px; height: 16px; fill: #fff; }
+.footer-col-title { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; margin-bottom: 14px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.footer-links a { font-size: .83rem; transition: color .2s; }
+.footer-links a:hover { color: #fff; }
+.footer-newsletter-desc { font-size: .83rem; margin-bottom: 12px; line-height: 1.5; }
+.footer-email-row { display: flex; gap: 8px; }
+.footer-email-input {
+  flex: 1; min-width: 0;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: .83rem;
+  color: #fff;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color .2s;
+}
+.footer-email-input:focus { border-color: var(--red); }
+.footer-email-input::placeholder { color: rgba(255,255,255,.3); }
+.footer-sub-btn {
+  background: var(--red);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .2s;
+  border: none;
+  font-family: var(--font-body);
+}
+.footer-sub-btn:hover { background: var(--red-dark); }
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: .75rem;
+}
+
+/* ─── EMPTY STATE ─────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state-icon { font-size: 3rem; margin-bottom: 12px; opacity: .4; }
+.empty-state h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.empty-state p { font-size: .85rem; }
+
+/* ─── RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  #hamburger { display: flex !important; }
+  #desktop-nav { display: none !important; }
+  .carousel-title { font-size: 1.1rem; }
+  .carousel-summary { display: none; }
+  #content { padding: 16px 14px; }
+}
+@media (max-width: 480px) {
+  .logo-tagline { display: none; }
+  .header-top { gap: 8px; }
+}
+
+/* ─── FADE IN ─────────────────────────────────────────────── */
+.fade-in { animation: fadeIn .4s ease both; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+/* ─── NO IMAGE ────────────────────────────────────────────── */
+.no-img-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+  color: var(--text-light);
+  font-size: .75rem;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <span>🌍 Live Global News Aggregator</span>
+  <span id="topbar-date"></span>
+</div>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <a href="#" class="logo" onclick="showHome(); return false;">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19.01 7.38 20 6.18 20C4.98 20 4 19.01 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">Global News Hub</span>
+          <span class="logo-tagline">Trusted · Independent · Global</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <div id="search-bar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--text-muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="search-input" type="text" placeholder="Search news…" autocomplete="off" />
+          <button onclick="clearSearch()" class="icon-btn" style="width:24px;height:24px" title="Clear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <button class="icon-btn" id="search-toggle-btn" title="Search" onclick="toggleSearch()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-btn" title="Toggle theme" onclick="toggleTheme()">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" id="hamburger" title="Menu" onclick="toggleMobileNav()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Nav -->
+    <nav id="desktop-nav" id="nav">
+      <div id="nav" style="display:flex;gap:2px;padding-bottom:8px;overflow-x:auto;scrollbar-width:none;">
+        <a href="#" class="nav-link active" onclick="filterCategory('All'); setActiveNav(this); return false;">All</a>
+        <a href="#" class="nav-link" onclick="filterCategory('News'); setActiveNav(this); return false;">News</a>
+        <a href="#" class="nav-link" onclick="filterCategory('World'); setActiveNav(this); return false;">World</a>
+        <a href="#" class="nav-link" onclick="filterCategory('Politics'); setActiveNav(this); return false;">Politics</a>
+        <a href="#" class="nav-link" onclick="filterCategory('Business'); setActiveNav(this); return false;">Business</a>
+        <a href="#" class="nav-link" onclick="filterCategory('Technology'); setActiveNav(this); return false;">Technology</a>
+        <a href="#" class="nav-link" onclick="filterCategory('Sports'); setActiveNav(this); return false;">Sports</a>
+        <a href="#" class="nav-link" onclick="filterCategory('Entertainment'); setActiveNav(this); return false;">Entertainment</a>
+        <a href="#" class="nav-link" onclick="filterCategory('Health'); setActiveNav(this); return false;">Health</a>
+        <a href="#" class="nav-link" onclick="filterCategory('Africa'); setActiveNav(this); return false;">Africa</a>
+      </div>
+    </nav>
+
+    <!-- Mobile Nav -->
+    <div id="mobile-nav">
+      <a href="#" class="nav-link" onclick="filterCategory('All'); closeMobileNav(); return false;">All</a>
+      <a href="#" class="nav-link" onclick="filterCategory('News'); closeMobileNav(); return false;">News</a>
+      <a href="#" class="nav-link" onclick="filterCategory('World'); closeMobileNav(); return false;">World</a>
+      <a href="#" class="nav-link" onclick="filterCategory('Politics'); closeMobileNav(); return false;">Politics</a>
+      <a href="#" class="nav-link" onclick="filterCategory('Business'); closeMobileNav(); return false;">Business</a>
+      <a href="#" class="nav-link" onclick="filterCategory('Technology'); closeMobileNav(); return false;">Technology</a>
+      <a href="#" class="nav-link" onclick="filterCategory('Sports'); closeMobileNav(); return false;">Sports</a>
+      <a href="#" class="nav-link" onclick="filterCategory('Entertainment'); closeMobileNav(); return false;">Entertainment</a>
+      <a href="#" class="nav-link" onclick="filterCategory('Health'); closeMobileNav(); return false;">Health</a>
+      <a href="#" class="nav-link" onclick="filterCategory('Africa'); closeMobileNav(); return false;">Africa</a>
+    </div>
+  </div>
+</div>
+
+<!-- BREAKING TICKER -->
+<div id="ticker-wrap">
+  <div class="ticker-label">
+    <svg viewBox="0 0 24 24"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93 0 3.21-1.81 6-4.72 7.72L13 18v4l5-3.06C21.28 17 23 14.14 23 12c0-5.18-3.95-9.45-10-9.95M11 2.05C4.95 2.55 1 6.82 1 12c0 2.14 1.72 5 6 6.94L11 22v-4l-2.28 1.65C6.81 18 5 15.21 5 12c0-4.08 3.05-7.44 7-7.93V2.05z"/></svg>
+    Breaking
+  </div>
+  <div class="ticker-track">
+    <div class="ticker-inner" id="ticker-inner">
+      <span class="ticker-item" style="color:rgba(255,255,255,.4)">Loading latest headlines…</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="content">
+  <!-- Status bar -->
+  <div id="status-bar">
+    <div class="spinner"></div>
+    <span id="status-text">Fetching latest news from global sources…</span>
+  </div>
+
+  <!-- Search results -->
+  <div id="search-results"></div>
+
+  <!-- Home sections -->
+  <div id="main-sections">
+    <!-- Hero -->
+    <div id="hero">
+      <div class="carousel-wrap" id="carousel-wrap">
+        <div class="skel skel-card" style="position:absolute;inset:0;border-radius:16px;aspect-ratio:unset;height:100%"></div>
+      </div>
+      <div class="hero-side" id="hero-side">
+        <div class="hero-side-title">Top Stories</div>
+        <div class="skel skel-compact"></div>
+        <div class="skel skel-compact"></div>
+        <div class="skel skel-compact"></div>
+        <div class="skel skel-compact"></div>
+      </div>
+    </div>
+
+    <div class="page-grid">
+      <div id="articles-col">
+        <!-- Cat filters -->
+        <div id="cat-filters"></div>
+        <!-- Sections rendered here -->
+        <div id="sections-container"></div>
+      </div>
+      <aside id="sidebar">
+        <!-- Sidebar rendered here -->
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19.01 7.38 20 6.18 20C4.98 20 4 19.01 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg></div>
+          <span class="footer-logo-name">Global News Hub</span>
+        </div>
+        <p class="footer-desc">Aggregating trusted news from around the world. Stay informed with real-time updates from leading global sources.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn"><svg viewBox="0 0 24 24"><path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/></svg></a>
+          <a href="#" class="social-btn"><svg viewBox="0 0 24 24"><path d="M20 3H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8.615v-6.96h-2.338v-2.725h2.338v-2c0-2.325 1.42-3.592 3.5-3.592.699-.002 1.399.034 2.095.107v2.42h-1.435c-1.128 0-1.348.538-1.348 1.325v1.735h2.697l-.35 2.725h-2.348V21H20a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg></a>
+          <a href="#" class="social-btn"><svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Sections</div>
+        <ul class="footer-links">
+          <li><a href="#" onclick="filterCategory('News');return false;">News</a></li>
+          <li><a href="#" onclick="filterCategory('World');return false;">World</a></li>
+          <li><a href="#" onclick="filterCategory('Politics');return false;">Politics</a></li>
+          <li><a href="#" onclick="filterCategory('Business');return false;">Business</a></li>
+          <li><a href="#" onclick="filterCategory('Technology');return false;">Technology</a></li>
+          <li><a href="#" onclick="filterCategory('Sports');return false;">Sports</a></li>
+          <li><a href="#" onclick="filterCategory('Entertainment');return false;">Entertainment</a></li>
+          <li><a href="#" onclick="filterCategory('Health');return false;">Health</a></li>
+          <li><a href="#" onclick="filterCategory('Africa');return false;">Africa</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">News Sources</div>
+        <ul class="footer-links">
+          <li><a href="https://rt.com" target="_blank" rel="noopener">RT News</a></li>
+          <li><a href="https://reuters.com" target="_blank" rel="noopener">Reuters</a></li>
+          <li><a href="https://ghanaweb.com" target="_blank" rel="noopener">GhanaWeb</a></li>
+          <li><a href="https://myjoyonline.com" target="_blank" rel="noopener">MyJoyOnline</a></li>
+          <li><a href="https://sputniknews.com" target="_blank" rel="noopener">Sputnik News</a></li>
+          <li><a href="https://bbc.com/news" target="_blank" rel="noopener">BBC News</a></li>
+          <li><a href="https://aljazeera.com" target="_blank" rel="noopener">Al Jazeera</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Newsletter</div>
+        <p class="footer-newsletter-desc">Get the daily briefing delivered to your inbox.</p>
+        <div class="footer-email-row">
+          <input class="footer-email-input" type="email" placeholder="your@email.com" />
+          <button class="footer-sub-btn">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> Global News Hub. All rights reserved. Content belongs to respective publishers.</span>
+      <span style="color:#4b5563">News aggregation via RSS. No articles are reproduced in full.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   GLOBAL NEWS HUB — Main Application Script
+═══════════════════════════════════════════════════════ */
+
+// ── State ─────────────────────────────────────────────
+let allArticles = [];
+let currentCategory = 'All';
+let carouselIndex = 0;
+let carouselTimer = null;
+let carouselSlides = [];
+
+const CATEGORIES = ['News','Sports','Business','Technology','Entertainment','Politics','Health','Africa','World'];
+
+const RSS_FEEDS = [
+  { url: 'https://www.rt.com/rss/', source: 'RT' },
+  { url: 'https://feeds.reuters.com/reuters/topNews', source: 'Reuters' },
+  { url: 'https://www.ghanaweb.com/GhanaHomePage/feeds/newsrss.php', source: 'GhanaWeb' },
+  { url: 'https://www.myjoyonline.com/rss', source: 'MyJoyOnline' },
+  { url: 'https://sputniknews.com/export/rss2/index.xml', source: 'Sputnik' },
+  { url: 'https://feeds.bbci.co.uk/news/rss.xml', source: 'BBC News' },
+  { url: 'https://www.aljazeera.com/xml/rss/all.xml', source: 'Al Jazeera' },
+];
+
+// CORS proxies to try in order
+const PROXIES = [
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+];
+
+const PLACEHOLDER = `data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMWUyNTNhIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMzc0MTUxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5ObyBJbWFnZTwvdGV4dD48L3N2Zz4=`;
+
+// ── Init ───────────────────────────────────────────────
+document.getElementById('year').textContent = new Date().getFullYear();
+document.getElementById('topbar-date').textContent =
+  new Date().toLocaleDateString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+window.addEventListener('load', init);
+
+async function init() {
+  showStatus('Fetching latest news from global sources…');
+  buildCatFilters();
+  await loadFeeds();
+  hideStatus();
+  renderAll();
+  setInterval(async () => {
+    await loadFeeds();
+    renderAll();
+  }, 300000); // 5 min refresh
+}
+
+// ── RSS Fetching ───────────────────────────────────────
+async function fetchFeed(feedConfig, proxyFn) {
+  const proxyUrl = proxyFn(feedConfig.url);
+  const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  return parseRSS(text, feedConfig.source);
+}
+
+function parseRSS(xml, source) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, 'text/xml');
+  const items = doc.querySelectorAll('item, entry');
+  const articles = [];
+
+  items.forEach(item => {
+    const get = (tag) => item.querySelector(tag)?.textContent?.trim() || '';
+    const getAttr = (tag, attr) => item.querySelector(tag)?.getAttribute(attr) || '';
+
+    const title = decodeEntities(get('title'));
+    const link = get('link') || getAttr('link', 'href') || '';
+    const pubDate = get('pubDate') || get('updated') || get('dc\\:date') || new Date().toISOString();
+    const rawSummary = get('description') || get('summary') || get('content\\:encoded') || get('content') || '';
+    const summary = truncate(stripHtml(rawSummary), 200);
+
+    // Image extraction
+    let image = '';
+    const mediaContent = item.querySelector('media\\:content, content');
+    if (mediaContent?.getAttribute('url')) image = mediaContent.getAttribute('url');
+    const mediaThumbnail = item.querySelector('media\\:thumbnail, thumbnail');
+    if (!image && mediaThumbnail?.getAttribute('url')) image = mediaThumbnail.getAttribute('url');
+    const enclosure = item.querySelector('enclosure');
+    if (!image && enclosure?.getAttribute('url') && enclosure.getAttribute('type')?.startsWith('image')) {
+      image = enclosure.getAttribute('url');
+    }
+    if (!image) {
+      const imgMatch = rawSummary.match(/<img[^>]+src=["']([^"'>]+)["']/i);
+      if (imgMatch) image = imgMatch[1];
+    }
+
+    const cats = [...item.querySelectorAll('category')].map(c => c.textContent?.trim() || '');
+    const category = detectCategory(title, summary, cats);
+
+    if (!title || !link) return;
+
+    articles.push({
+      id: btoa(encodeURIComponent(source + title)).slice(0, 40),
+      title, summary, image, source, category, pubDate, link
+    });
+  });
+  return articles;
+}
+
+async function loadFeeds() {
+  const seen = new Set();
+  const results = [];
+
+  await Promise.allSettled(RSS_FEEDS.map(async feed => {
+    for (const proxyFn of PROXIES) {
+      try {
+        const arts = await fetchFeed(feed, proxyFn);
+        arts.forEach(a => {
+          if (!seen.has(a.id) && a.title) {
+            seen.add(a.id);
+            results.push(a);
+          }
+        });
+        break; // success, no need to try next proxy
+      } catch (e) {
+        // try next proxy
+      }
+    }
+  }));
+
+  if (results.length > 0) {
+    allArticles = results.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+  }
+
+  // If still empty, load demo data
+  if (allArticles.length === 0) {
+    loadDemoData();
+  }
+}
+
+// Demo data for offline / blocked environments
+function loadDemoData() {
+  allArticles = [
+    {id:'d1',title:'Global Leaders Gather for Climate Summit in Geneva',summary:'World leaders from over 190 countries convened in Geneva to discuss urgent measures to combat climate change and reduce carbon emissions.',image:'',source:'Reuters',category:'World',pubDate:new Date().toISOString(),link:'#'},
+    {id:'d2',title:'Tech Giants Report Record Q2 Earnings Amid AI Boom',summary:'Apple, Microsoft and Alphabet all surpassed analyst expectations as artificial intelligence products drove unprecedented revenue growth.',image:'',source:'BBC News',category:'Business',pubDate:new Date(Date.now()-3600000).toISOString(),link:'#'},
+    {id:'d3',title:'Champions League Final Set: Manchester City vs Real Madrid',summary:'Both clubs secured their spots in the final with dramatic semi-final victories, setting up a highly anticipated clash at Wembley Stadium.',image:'',source:'RT',category:'Sports',pubDate:new Date(Date.now()-7200000).toISOString(),link:'#'},
+    {id:'d4',title:'OpenAI Unveils New Reasoning Model Surpassing Human-Level Performance',summary:'The latest AI system demonstrated remarkable capabilities in mathematics, coding and scientific reasoning, sparking widespread debate.',image:'',source:'GhanaWeb',category:'Technology',pubDate:new Date(Date.now()-10800000).toISOString(),link:'#'},
+    {id:'d5',title:'Ghana Elections: Voter Turnout Exceeds 70% in Historic Vote',summary:'Ghanaians turned out in large numbers across all 16 regions as the nation held its general elections with international observers praising the process.',image:'',source:'MyJoyOnline',category:'Africa',pubDate:new Date(Date.now()-14400000).toISOString(),link:'#'},
+    {id:'d6',title:'WHO Declares New Health Emergency Over Rising Respiratory Cases',summary:'The World Health Organization issued an alert after a significant surge in respiratory illness cases was reported across Southeast Asia.',image:'',source:'BBC News',category:'Health',pubDate:new Date(Date.now()-18000000).toISOString(),link:'#'},
+    {id:'d7',title:'US Senate Passes Landmark Infrastructure Bill with Bipartisan Support',summary:'Senators voted 68-32 to approve a sweeping $1.2 trillion infrastructure package covering roads, bridges, broadband and clean energy.',image:'',source:'Reuters',category:'Politics',pubDate:new Date(Date.now()-21600000).toISOString(),link:'#'},
+    {id:'d8',title:'Oscar-Winning Director Announces New Epic Historical Drama',summary:'Christopher Nolan confirmed his next project will be an adaptation of a bestselling novel set during the French Revolution.',image:'',source:'Al Jazeera',category:'Entertainment',pubDate:new Date(Date.now()-25200000).toISOString(),link:'#'},
+    {id:'d9',title:'ECOWAS Holds Emergency Summit on Sahel Security Crisis',summary:'West African leaders convened in Accra to address the deteriorating security situation in the Sahel region following recent military coups.',image:'',source:'MyJoyOnline',category:'Africa',pubDate:new Date(Date.now()-28800000).toISOString(),link:'#'},
+    {id:'d10',title:'Russia-Ukraine Ceasefire Talks Resume in Ankara',summary:'Diplomatic delegations from both countries met in Turkey for the first round of peace negotiations in over two years.',image:'',source:'Sputnik',category:'World',pubDate:new Date(Date.now()-32400000).toISOString(),link:'#'},
+    {id:'d11',title:'Apple Vision Pro 2 Leak Reveals Major Design Overhaul',summary:'Leaked schematics suggest the next-generation spatial computing headset will be significantly lighter with improved battery life.',image:'',source:'RT',category:'Technology',pubDate:new Date(Date.now()-36000000).toISOString(),link:'#'},
+    {id:'d12',title:'Stock Markets Rally as Inflation Data Shows Cooling Trend',summary:'Global equities surged after US consumer price index data came in below expectations, fuelling hopes of an early rate cut.',image:'',source:'Reuters',category:'Business',pubDate:new Date(Date.now()-39600000).toISOString(),link:'#'},
+  ];
+}
+
+// ── Category Detection ─────────────────────────────────
+function detectCategory(title, summary, cats) {
+  const text = (title + ' ' + summary + ' ' + cats.join(' ')).toLowerCase();
+  const rules = [
+    ['Sports', /\b(sport|football|soccer|cricket|basket|tennis|golf|olymp|nba|nfl|fifa|match|league|champion|tournament|athlete|goal|score|rugby|formula.?1|f1)\b/],
+    ['Technology', /\b(tech|artific|intel|machine.learn|ai\b|crypto|bitcoin|software|cyber|hack|startup|coding|algorithm|quantum)\b/],
+    ['Business', /\b(business|finance|econom|stock|market|trade|gdp|inflat|bank|invest|compan|revenue|profit|merger|ipo|wall.street)\b/],
+    ['Politics', /\b(polit|election|vote|president|prime.minister|government|parliament|senate|congress|democrat|republican|minister|sanction|legislation)\b/],
+    ['Health', /\b(health|medical|disease|virus|vaccine|hospital|cancer|covid|pandemic|drug|medicine|treatment|mental.health|wellness|surgery)\b/],
+    ['Entertainment', /\b(entertain|movie|film|music|celebrity|actor|actress|singer|album|award|oscar|grammy|netflix|hollywood|concert|streaming)\b/],
+    ['Africa', /\b(africa|ghana|nigeria|kenya|south.africa|ethiopia|egypt|tanzania|uganda|cameroon|senegal|accra|lagos|nairobi|ecowas|african)\b/],
+    ['World', /\b(world|global|international|united.nations|nato|europe|asia|middle.east|russia|china|ukraine|israel|iran|india|japan|war|conflict|peace)\b/],
+  ];
+  for (const [cat, re] of rules) if (re.test(text)) return cat;
+  return 'News';
+}
+
+// ── Utilities ──────────────────────────────────────────
+function stripHtml(html) {
+  return html.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&')
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")
+    .replace(/\s+/g,' ').trim();
+}
+function truncate(str, n) {
+  if (str.length <= n) return str;
+  return str.slice(0, n).replace(/\s+\S*$/, '') + '…';
+}
+function decodeEntities(str) {
+  const t = document.createElement('textarea');
+  t.innerHTML = str; return t.value;
+}
+function timeAgo(dateStr) {
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d)) return '';
+    const diff = (Date.now() - d) / 1000;
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+    if (diff < 604800) return Math.floor(diff/86400) + 'd ago';
+    return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  } catch { return ''; }
+}
+function badgeClass(cat) {
+  return 'badge badge-' + (cat || 'default').toLowerCase().replace(/[^a-z]/g,'');
+}
+function imgSrc(url) { return url || PLACEHOLDER; }
+function onImgErr(el) { el.src = PLACEHOLDER; el.onerror = null; }
+
+function getByCategory(cat) {
+  if (cat === 'All') return allArticles;
+  return allArticles.filter(a => a.category === cat);
+}
+
+// ── Status bar ─────────────────────────────────────────
+function showStatus(msg) {
+  const bar = document.getElementById('status-bar');
+  document.getElementById('status-text').textContent = msg;
+  bar.classList.add('show');
+}
+function hideStatus() {
+  document.getElementById('status-bar').classList.remove('show');
+}
+
+// ── Theme ──────────────────────────────────────────────
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('gnhTheme', isDark ? 'light' : 'dark');
+  updateThemeIcon(!isDark);
+}
+function updateThemeIcon(isDark) {
+  const icon = document.getElementById('theme-icon');
+  icon.innerHTML = isDark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+(function() {
+  const saved = localStorage.getItem('gnhTheme');
+  if (saved) {
+    document.documentElement.setAttribute('data-theme', saved);
+    if (saved === 'dark') updateThemeIcon(true);
+  } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    updateThemeIcon(true);
+  }
+})();
+
+// ── Navigation ─────────────────────────────────────────
+function toggleMobileNav() {
+  document.getElementById('mobile-nav').classList.toggle('open');
+}
+function closeMobileNav() {
+  document.getElementById('mobile-nav').classList.remove('open');
+}
+function setActiveNav(el) {
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n => {
+    if (n.textContent.trim() === el.textContent.trim()) n.classList.add('active');
+  });
+}
+function showHome() {
+  filterCategory('All');
+}
+
+// ── Search ─────────────────────────────────────────────
+function toggleSearch() {
+  const bar = document.getElementById('search-bar');
+  bar.classList.toggle('visible');
+  if (bar.classList.contains('visible')) {
+    document.getElementById('search-input').focus();
+    document.getElementById('search-toggle-btn').style.display = 'none';
+  } else {
+    clearSearch();
+    document.getElementById('search-toggle-btn').style.display = '';
+  }
+}
+function clearSearch() {
+  const bar = document.getElementById('search-bar');
+  bar.classList.remove('visible');
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-results').classList.remove('show');
+  document.getElementById('main-sections').classList.remove('hidden');
+  document.getElementById('search-toggle-btn').style.display = '';
+}
+document.getElementById('search-input').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  if (q.length < 2) {
+    document.getElementById('search-results').classList.remove('show');
+    document.getElementById('main-sections').classList.remove('hidden');
+    return;
+  }
+  const results = allArticles.filter(a =>
+    a.title.toLowerCase().includes(q) ||
+    a.summary.toLowerCase().includes(q) ||
+    a.source.toLowerCase().includes(q) ||
+    a.category.toLowerCase().includes(q)
+  );
+  renderSearchResults(results, q);
+});
+
+function renderSearchResults(results, q) {
+  const el = document.getElementById('search-results');
+  document.getElementById('main-sections').classList.add('hidden');
+  el.classList.add('show');
+  if (!results.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><h3>No results for "${q}"</h3><p>Try a different search term or browse categories.</p></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div style="margin-bottom:16px;">
+      <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--text)">Search: "${q}"</div>
+      <div style="font-size:.83rem;color:var(--text-muted);margin-top:4px;">${results.length} articles found</div>
+    </div>
+    <div class="grid-4 fade-in">${results.map(a => featuredCard(a)).join('')}</div>
+  `;
+}
+
+// ── Category Filters ───────────────────────────────────
+function buildCatFilters() {
+  const all = ['All', ...CATEGORIES];
+  document.getElementById('cat-filters').innerHTML = all.map(c =>
+    `<button class="filter-btn ${c === 'All' ? 'active' : ''}" onclick="filterCategory('${c}'); setActiveFilter(this)">${c}</button>`
+  ).join('');
+}
+function setActiveFilter(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function filterCategory(cat) {
+  currentCategory = cat;
+  clearSearch();
+  renderAll();
+  window.scrollTo({ top: document.getElementById('content').offsetTop - 100, behavior: 'smooth' });
+
+  // Sync filter buttons
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === cat);
+  });
+}
+
+// ── Main Render ────────────────────────────────────────
+function renderAll() {
+  renderTicker();
+  if (currentCategory === 'All') {
+    renderHomepage();
+  } else {
+    renderCategoryPage(currentCategory);
+  }
+  renderSidebar();
+}
+
+function renderHomepage() {
+  renderCarousel(allArticles.filter(a => a.image).slice(0, 6));
+  renderHeroSide(allArticles.slice(0, 8));
+
+  const container = document.getElementById('sections-container');
+  const sections = [
+    { title: 'Top Stories', cat: 'News', layout: 'grid4' },
+    { title: 'World Affairs', cat: 'World', layout: 'featured' },
+    { title: 'Politics', cat: 'Politics', layout: 'grid3' },
+    { title: 'Business & Finance', cat: 'Business', layout: 'featured' },
+    { title: 'Technology', cat: 'Technology', layout: 'grid4' },
+    { title: 'Sports', cat: 'Sports', layout: 'grid4' },
+    { title: 'Africa', cat: 'Africa', layout: 'featured' },
+    { title: 'Entertainment', cat: 'Entertainment', layout: 'grid3' },
+    { title: 'Health', cat: 'Health', layout: 'grid3' },
+  ];
+
+  container.innerHTML = sections.map(s => {
+    const arts = getByCategory(s.cat).slice(0, 8);
+    if (!arts.length) return '';
+    return renderSection(s.title, s.cat, arts, s.layout);
+  }).join('');
+}
+
+function renderCategoryPage(cat) {
+  const arts = getByCategory(cat);
+  const hero = arts.filter(a => a.image)[0] || arts[0];
+  renderCarousel(hero ? [hero] : []);
+  renderHeroSide(arts.slice(1, 9));
+
+  const catColors = {
+    News:'#1d4ed8',Sports:'#166534',Business:'#92400e',Technology:'#6d28d9',
+    Entertainment:'#9d174d',Politics:'#991b1b',Health:'#0f766e',Africa:'#9a3412',World:'#3730a3'
+  };
+
+  const container = document.getElementById('sections-container');
+  container.innerHTML = `
+    <div style="padding:20px;border-radius:14px;background:${catColors[cat]||'var(--red)'};color:#fff;margin-bottom:24px;" class="fade-in">
+      <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:800;">${cat}</h1>
+      <p style="opacity:.75;font-size:.9rem;margin-top:4px;">${arts.length} articles</p>
+    </div>
+    ${arts.length === 0 ? `<div class="empty-state"><div class="empty-state-icon">📰</div><h3>No articles yet</h3><p>Feeds refresh every 5 minutes.</p></div>` : ''}
+    <div class="grid-4 fade-in">${arts.map(a => featuredCard(a)).join('')}</div>
+  `;
+}
+
+// ── Sections ───────────────────────────────────────────
+function renderSection(title, cat, arts, layout) {
+  const viewBtn = `<a href="#" class="view-all" onclick="filterCategory('${cat}'); return false;">View All <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>`;
+  const head = `<div class="section-head"><div class="section-head-left"><div class="section-accent"></div><h2 class="section-title">${title}</h2></div>${viewBtn}</div>`;
+
+  let body = '';
+  if (layout === 'grid4') {
+    body = `<div class="grid-4">${arts.slice(0,8).map(featuredCard).join('')}</div>`;
+  } else if (layout === 'grid3') {
+    body = `<div class="grid-3">${arts.slice(0,6).map(featuredCard).join('')}</div>`;
+  } else if (layout === 'featured') {
+    const main = arts[0];
+    const side = arts.slice(1,4);
+    body = `<div class="grid-featured">
+      ${main ? heroCard(main) : ''}
+      <div class="grid-featured-side">${side.map(featuredCard).join('')}</div>
+    </div>`;
+  }
+  return `<div class="section fade-in">${head}${body}</div>`;
+}
+
+// ── Card Templates ──────────────────────────────────────
+function featuredCard(a) {
+  return `
+    <div class="card card-featured">
+      <div class="card-featured-img">
+        <img src="${imgSrc(a.image)}" alt="${escHtml(a.title)}" loading="lazy" onerror="onImgErr(this)" />
+      </div>
+      <div class="card-featured-body">
+        <div class="card-meta">
+          <span class="${badgeClass(a.category)}">${a.category}</span>
+          <span class="source-tag">${a.source}</span>
+        </div>
+        <h3 class="card-title">${escHtml(a.title)}</h3>
+        ${a.summary ? `<p class="card-summary">${escHtml(a.summary)}</p>` : ''}
+        <div class="card-footer">
+          <span class="time-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${timeAgo(a.pubDate)}</span>
+          <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="read-btn">
+            Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>`;
+}
+
+function heroCard(a) {
+  return `
+    <div style="position:relative;border-radius:16px;overflow:hidden;min-height:360px;background:var(--border);">
+      <img src="${imgSrc(a.image)}" alt="${escHtml(a.title)}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" loading="lazy" onerror="onImgErr(this)" />
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,rgba(0,0,0,.3) 60%,transparent 100%);"></div>
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:24px;">
+        <span class="${badgeClass(a.category)}" style="margin-bottom:10px;display:inline-block;">${a.category}</span>
+        <h3 style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;color:#fff;line-height:1.3;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${escHtml(a.title)}</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:.75rem;color:rgba(255,255,255,.6);">${a.source} · ${timeAgo(a.pubDate)}</span>
+          <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="carousel-cta" style="font-size:.78rem;padding:7px 16px;">
+            Read Story <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>`;
+}
+
+function compactCard(a) {
+  return `
+    <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="card-compact">
+      <div class="card-compact-img">
+        <img src="${imgSrc(a.image)}" alt="${escHtml(a.title)}" loading="lazy" onerror="onImgErr(this)" />
+      </div>
+      <div class="card-compact-body">
+        <span class="${badgeClass(a.category)}" style="margin-bottom:4px;">${a.category}</span>
+        <div class="card-compact-title">${escHtml(a.title)}</div>
+        <span class="time-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${timeAgo(a.pubDate)}</span>
+      </div>
+    </a>`;
+}
+
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Carousel ───────────────────────────────────────────
+function renderCarousel(arts) {
+  const wrap = document.getElementById('carousel-wrap');
+  if (!arts.length) {
+    wrap.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:.9rem;">No featured images available</div>`;
+    return;
+  }
+
+  const slides = arts.slice(0,6);
+  carouselSlides = slides;
+  carouselIndex = 0;
+
+  wrap.innerHTML = slides.map((a, i) => `
+    <div class="carousel-slide ${i===0?'active':''}" data-idx="${i}">
+      <img src="${imgSrc(a.image)}" alt="${escHtml(a.title)}" style="width:100%;height:100%;object-fit:cover;" loading="${i===0?'eager':'lazy'}" onerror="onImgErr(this)" />
+      <div class="carousel-overlay"></div>
+      <div class="carousel-content">
+        <div class="carousel-cat"><span class="${badgeClass(a.category)}">${a.category}</span></div>
+        <div class="carousel-title">${escHtml(a.title)}</div>
+        <div class="carousel-summary">${escHtml(a.summary)}</div>
+        <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="carousel-cta">
+          Read Full Story
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  `).join('') + `
+    <div class="carousel-arrows">
+      <button class="carousel-btn" onclick="carouselPrev()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="carousel-btn" onclick="carouselNext()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <div class="carousel-dots">
+      ${slides.map((_,i) => `<button class="dot ${i===0?'active':''}" onclick="carouselGoto(${i})"></button>`).join('')}
+    </div>
+  `;
+
+  clearInterval(carouselTimer);
+  carouselTimer = setInterval(carouselNext, 6000);
+}
+
+function carouselGoto(idx) {
+  const slides = document.querySelectorAll('.carousel-slide');
+  const dots = document.querySelectorAll('.dot');
+  slides[carouselIndex]?.classList.remove('active');
+  dots[carouselIndex]?.classList.remove('active');
+  carouselIndex = (idx + carouselSlides.length) % carouselSlides.length;
+  slides[carouselIndex]?.classList.add('active');
+  dots[carouselIndex]?.classList.add('active');
+}
+function carouselNext() { carouselGoto(carouselIndex + 1); }
+function carouselPrev() { carouselGoto(carouselIndex - 1); }
+
+// ── Hero Side ──────────────────────────────────────────
+function renderHeroSide(arts) {
+  const el = document.getElementById('hero-side');
+  el.innerHTML = `<div class="hero-side-title">Top Stories</div>` +
+    arts.slice(0,5).map(compactCard).join('');
+}
+
+// ── Breaking Ticker ────────────────────────────────────
+function renderTicker() {
+  const items = allArticles.slice(0, 15);
+  const doubled = [...items, ...items];
+  document.getElementById('ticker-inner').innerHTML = doubled.map(a =>
+    `<span class="ticker-item" onclick="window.open('${a.link}','_blank')">${escHtml(a.title)} <span class="ticker-sep">•</span></span>`
+  ).join('');
+}
+
+// ── Sidebar ────────────────────────────────────────────
+function renderSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const trending = allArticles.slice(0, 7);
+  const latest = allArticles.slice(0, 10);
+
+  sidebar.innerHTML = `
+    <!-- Trending -->
+    <div class="sidebar-widget">
+      <div class="sidebar-widget-head">
+        <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg>
+        Trending Now
+      </div>
+      ${trending.map((a,i) => `
+        <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="trending-item">
+          <div class="trending-num">${i+1}</div>
+          <div class="trending-text">
+            <div class="trending-title">${escHtml(a.title)}</div>
+            <div class="trending-source">${a.source} · ${timeAgo(a.pubDate)}</div>
+          </div>
+        </a>
+      `).join('')}
+    </div>
+
+    <!-- Latest -->
+    <div class="sidebar-widget">
+      <div class="sidebar-widget-head">
+        <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        Latest Headlines
+      </div>
+      ${latest.map(compactCard).join('')}
+    </div>
+
+    <!-- Categories -->
+    <div class="sidebar-widget">
+      <div class="sidebar-widget-head">
+        <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z"/></svg>
+        Categories
+      </div>
+      <div class="cat-grid">
+        ${CATEGORIES.map(c => `<a href="#" class="cat-pill badge badge-${c.toLowerCase()}" onclick="filterCategory('${c}'); return false;">${c}</a>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+console.log('🌍 Global News Hub loaded');
+</script>
+</body>
+</html>
